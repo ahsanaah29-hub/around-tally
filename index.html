@@ -2156,49 +2156,63 @@
         }
 
         async function changeUserPassword() {
-            const userId = document.getElementById('user-current-id').value.toLowerCase().trim();
-            const currentPassword = document.getElementById('user-current-password').value;
-            const newPassword = document.getElementById('user-new-password').value;
-            const reNewPassword = document.getElementById('user-new-repassword').value;
-            
-            if (!userId || !currentPassword || !newPassword || !reNewPassword) {
-                alert('Please fill all fields');
-                return;
-            }
-            
-            if (newPassword !== reNewPassword) {
-                alert('New passwords do not match');
-                return;
-            }
-            
-                      try {
-                // Verify current credentials
-                const { data: user, error: verifyError } = await supabaseClient
-                    .from('user_credentials')
-                    .select('*')
-                    .eq('user_id', userId)
-                    .eq('password', currentPassword)
-                    .single();
-                
-                if (verifyError || !user) {
-                    alert('Current credentials are incorrect');
-                    return;
-                }
-                
-                // Update password
-                const { error: updateError } = await supabaseClient
-                    .from('user_credentials')
-                    .update({
-                        password: newPassword,
-                        updated_at: new Date().toISOString()
-                    })
-                    .eq('user_id', userId);
-                
-                if (updateError) {
-                    console.error('Error updating user password:', updateError);
-                    alert('Error updating password');
-                    return;
-                }
+    const userId = document.getElementById('user-current-id').value.toLowerCase().trim();
+    const currentPassword = document.getElementById('user-current-password').value;
+    const newPassword = document.getElementById('user-new-password').value;
+    const reNewPassword = document.getElementById('user-new-repassword').value;
+
+    if (!userId || !currentPassword || !newPassword || !reNewPassword) {
+        alert('Please fill all fields');
+        return;
+    }
+    if (newPassword !== reNewPassword) {
+        alert('New passwords do not match');
+        return;
+    }
+
+    try {
+        // Verify credentials
+        const { data: user, error: verifyError } = await supabaseClient
+            .from('user_credentials')
+            .select('*')
+            .eq('user_id', userId)
+            .eq('password', currentPassword)
+            .single();
+
+        if (verifyError || !user) {
+            alert('Current credentials are incorrect');
+            return;
+        }
+
+        // Update password
+        const { error: updateError } = await supabaseClient
+            .from('user_credentials')
+            .update({
+                password: newPassword,
+                updated_at: new Date().toISOString()
+            })
+            .eq('user_id', userId);
+
+        if (updateError) {
+            console.error(updateError);
+            alert('Error updating password');
+            return;
+        }
+
+        alert('Password changed successfully');
+        document.getElementById('change-user-password').classList.add('hidden');
+
+        // Clear inputs
+        document.getElementById('user-current-id').value = '';
+        document.getElementById('user-current-password').value = '';
+        document.getElementById('user-new-password').value = '';
+        document.getElementById('user-new-repassword').value = '';
+
+    } catch (error) {
+        console.error('Error in changeUserPassword:', error);
+        alert('Error changing password');
+    }
+
                 
                 alert('Password changed successfully');
                 document.getElementById('change-user-password').classList.add('hidden');
